@@ -1,0 +1,45 @@
+# .github/workflows/update-prices.yml
+# 【进阶自动化核心：GitHub Actions 云端定时机器人】
+# 把代码推送到 GitHub 后，GitHub 的免费云服务器会每天北京时间早上 08:00 自动唤醒，
+# 运行 node scripts/fetch-prices.js 抓取全球 11 国最新 App Store 价格并写回 data.js。
+# 一旦 data.js 有价格变动并自动提交，连接的 Vercel / Cloudflare Pages 会自动重新部署线上网站！
+# 全程无需你开着自己的电脑，也无需花一分钱买后端服务器。
+
+name: Daily Update AI Regional Prices
+
+on:
+  schedule:
+    # UTC 00:00 = 北京时间每天 08:00 自动执行
+    - cron: "0 0 * * *"
+  # 支持在 GitHub 网页 Actions 标签页手动点击 "Run workflow" 立即触发
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 拉取当前仓库代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Node.js 20 运行环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 3. 执行多国 App Store 价格自动采集脚本
+        run: node scripts/fetch-prices.js
+
+      - name: 4. 若价格有更新则自动提交回仓库（触发网站自动重部署）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          if git diff --staged --quiet; then
+            echo "今日价格无变化，无需重复提交"
+          else
+            git commit -m "chore(data): auto-update App Store regional AI pricing"
+            git push
+          fi

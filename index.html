@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 【SEO 基础原理】title 和 meta description 是搜索引擎认识你工具站的第一张名片 -->
+  <title>AI 全球订阅价格雷达 | 主流 AI 各国订阅价格人民币实时排行</title>
+  <meta
+    name="description"
+    content="实时对比 ChatGPT Plus、Claude Pro、Gemini Advanced、Perplexity Pro、Cursor Pro、SuperGrok 在全球各国的订阅价格，自动按实时汇率折算人民币从低到高排行。"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 顶部导航与实时汇率状态栏 -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">⚡</span>
+        <div>
+          <h1 class="brand-title">AI 全球订阅价格雷达</h1>
+          <p class="brand-subtitle">主流 AI 各国月付定价实时折算人民币（CNY）低价排行看板</p>
+        </div>
+      </div>
+
+      <div class="rate-status-box">
+        <span id="scrapeMetaBadge" class="status-badge status-scrape" title="由 scripts/fetch-prices.js 自动抓取 Apple App Store 各国标价">
+          📦 商店数据读取中...
+        </span>
+        <span id="rateStatusBadge" class="status-badge status-loading">正在同步实时汇率...</span>
+        <button id="refreshRatesBtn" class="btn-secondary" type="button" title="重新从公开外汇接口拉取今日汇率">
+          ↻ 刷新汇率
+        </button>
+      </div>
+    </div>
+    <!-- 常用汇率跑马灯概览 -->
+    <div class="rate-ticker">
+      <div class="container rate-ticker-inner" id="rateTicker">
+        <!-- 由 app.js 动态渲染核心币种汇率 -->
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 区域 1：各主流 AI 全球最低价横向速览卡片（点击可快速筛选该 AI） -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2>主流 AI 全球最低价速览</h2>
+        <span class="section-hint">点击任意 AI 卡片可单独查看该产品的各国价格排行</span>
+      </div>
+      <!-- 【新手必学原理 2：动态挂载点】这里留空，由 app.js 读取 data.js 自动生成卡片 -->
+      <div id="serviceOverviewGrid" class="service-grid"></div>
+    </section>
+
+    <!-- 区域 2：当前视图核心指标 + 便携外币换算小工具 -->
+    <section class="kpi-grid">
+      <div class="kpi-card highlight-green">
+        <div class="kpi-label">🏆 当前筛选最低价</div>
+        <div class="kpi-value" id="kpiCheapestPrice">--</div>
+        <div class="kpi-meta" id="kpiCheapestMeta">--</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">🇺🇸 美区基准折合人民币</div>
+        <div class="kpi-value" id="kpiUsBasePrice">--</div>
+        <div class="kpi-meta" id="kpiUsBaseMeta">按免税州官方美元定价折算</div>
+      </div>
+
+      <div class="kpi-card highlight-red">
+        <div class="kpi-label">💸 当前筛选最高价（含税区）</div>
+        <div class="kpi-value" id="kpiHighestPrice">--</div>
+        <div class="kpi-meta" id="kpiHighestMeta">--</div>
+      </div>
+
+      <!-- 附加实用小工具：任意外币转人民币速算器 -->
+      <div class="kpi-card calc-card">
+        <div class="kpi-label">🧮 外币订阅价速算（折合人民币）</div>
+        <div class="calc-row">
+          <input
+            id="calcAmountInput"
+            type="number"
+            min="0"
+            step="any"
+            value="3000"
+            aria-label="输入外币金额"
+          />
+          <select id="calcCurrencySelect" aria-label="选择外币币种"></select>
+        </div>
+        <div class="calc-result">
+          约合 <strong id="calcResultCNY">¥ --</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 区域 3：筛选与排序控制栏 -->
+    <section class="controls-panel">
+      <!-- AI 产品标签切换 -->
+      <div class="tabs-row" id="serviceTabs">
+        <!-- 由 app.js 动态渲染：全部 AI + 各具体 AI -->
+      </div>
+
+      <!-- 多条件组合过滤器 -->
+      <div class="filters-row">
+        <div class="filter-group">
+          <label for="difficultyFilter">开通友好度</label>
+          <select id="difficultyFilter">
+            <option value="all">全部难度</option>
+            <option value="easy">🟢 新手友好（礼品卡/国际卡易过）</option>
+            <option value="medium">🟡 一般门槛（需海外卡/免税地址）</option>
+            <option value="hard">🔴 风控较严（通常需当地本国卡）</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="channelFilter">订阅渠道</label>
+          <select id="channelFilter">
+            <option value="all">全部渠道</option>
+            <option value="Web 官网">Web 官网直订</option>
+            <option value="App Store / Play">App Store / Google Play</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sortSelect">排行方式</label>
+          <select id="sortSelect">
+            <option value="cny_asc">人民币价格：从低到高 (¥ ↑)</option>
+            <option value="savings_desc">对比美区：省钱比例最高 (%)</option>
+            <option value="cny_desc">人民币价格：从高到低 (¥ ↓)</option>
+          </select>
+        </div>
+
+        <div class="filter-group search-group">
+          <label for="searchInput">搜索国家 / 币种 / 关键词</label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="例如：日本、JPY、礼品卡、土耳其..."
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 区域 4：核心人民币排行榜表格 -->
+    <section class="table-card">
+      <div class="table-card-header">
+        <div>
+          <h2 id="rankingTitle">各国订阅价格人民币排行榜</h2>
+          <p class="table-subtitle" id="rankingCountText">共 -- 条记录</p>
+        </div>
+        <span class="legend-text">💡 进度条越短代表折合人民币越便宜</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th class="col-rank">排行</th>
+              <th>国家 / 地区</th>
+              <th>AI 产品</th>
+              <th>当地原币月费</th>
+              <th class="col-cny">实时折合人民币 (CNY)</th>
+              <th>对比美区基准</th>
+              <th>订阅渠道 &amp; 开通难度</th>
+              <th>实操说明与税费提示</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody">
+            <!-- 由 app.js 动态生成每一行 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>说明：</strong>各地区官方定价及数字税（VAT/GST）可能随厂商策略不定期调整；实际入账金额取决于发卡行货币转换费与当日结算汇率。本工具仅作公开价格信息对比与前端开发学习演示。
+      </p>
+    </div>
+  </footer>
+
+  <!-- 先加载数据仓库 data.js，再加载逻辑大脑 app.js -->
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

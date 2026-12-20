@@ -1,0 +1,13 @@
+{
+  "name": "ai-price-radar",
+  "version": "1.0.0",
+  "description": "主流 AI 全球各国订阅价格对比与人民币实时排行看板（含 App Store 自动采集脚本）",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "scrape": "node scripts/fetch-prices.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
