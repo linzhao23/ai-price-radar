@@ -1,26 +1,51 @@
 /**
- * app.js —— 网站的「交互大脑」
+ * app.js —— 网站的「交互大脑」（v2 多套餐二级联动版）
  *
- * 核心工作流（几乎所有数据看板工具站都遵循这 4 步）：
- * 第一步：维护当前用户的筛选状态（state）
- * 第二步：获取实时外汇汇率 API，把各国原币统一换算成人民币（CNY）
- * 第三步：根据筛选条件过滤（filter）并排序（sort）数据
- * 第四步：把算好的数据渲染（render）成 HTML 塞进页面
+ * 支持两种常用比价视角：
+ * 1. 单一品牌视角（例如点选 ChatGPT）：可在 Go ($8) / Plus ($20) / Pro 100 ($100) / Pro 200 ($200) 之间一键切换各国价格排行；
+ * 2. 全部品牌横向对比视角：可按同级档位（轻量入门档 / 主流标准档 / 进阶专业档 / 顶级旗舰档）跨品牌公平比价！
  */
 
-// 1. 页面全局状态（记录当前用户选了哪个 AI、什么筛选条件、当前生效汇率）
 const state = {
-  selectedServiceId: "chatgpt", // 默认先看最热门的 ChatGPT Plus 各国排行，也可切 "all"
+  selectedServiceId: "chatgpt", // "all" 或具体品牌 id (如 "chatgpt")
+  selectedPlanId: "chatgpt_plus", // 当选了具体品牌时的子套餐 id，或 "all_brand_plans"
+  selectedTierLevel: "standard", // 当 selectedServiceId === "all" 时的跨品牌档位: "standard" | "entry" | "pro" | "ultra" | "all_tiers"
   difficulty: "all",
   channel: "all",
   sortBy: "cny_asc",
   searchQuery: "",
-  ratesToCNY: { ...FALLBACK_RATES_TO_CNY }, // 1 单位外币 = 多少人民币
+  ratesToCNY: { ...FALLBACK_RATES_TO_CNY },
   isLiveRate: false,
   rateUpdatedAt: "离线参考汇率"
 };
 
-// 币种中文名映射（用于速算器和汇率条展示）
+const TIER_LEVEL_META = {
+  entry: {
+    label: "🌱 轻量入门档 ($5~$10)",
+    shortTag: "🌱 入门",
+    cls: "tier-entry",
+    desc: "适合日常轻度问答与预算敏感用户的官方入门订阅（如 ChatGPT Go、Google AI Plus、SuperGrok Lite）"
+  },
+  standard: {
+    label: "⭐ 主流标准档 ($20~$30)",
+    shortTag: "⭐ 标准",
+    cls: "tier-standard",
+    desc: "全球用户最常订阅的个人主力旗舰档位（如 ChatGPT Plus、Claude Pro、Google AI Pro、Perplexity Pro、Cursor Pro、SuperGrok）"
+  },
+  pro: {
+    label: "🔥 进阶专业档 ($60~$125)",
+    shortTag: "🔥 进阶",
+    cls: "tier-pro",
+    desc: "面向高频重度编码与深度推理用户的扩容档位（如 ChatGPT Pro 100、Claude Max 5x、Cursor Pro+、SuperGrok Plus）"
+  },
+  ultra: {
+    label: "🚀 顶级旗舰档 ($200~$300)",
+    shortTag: "🚀 旗舰",
+    cls: "tier-ultra",
+    desc: "不计成本追求满血算力、20 倍额度或多智能体并发的顶配档位（如 ChatGPT Pro 200、Claude Ultra、Google AI Ultra、Perplexity Max、SuperGrok Heavy）"
+  }
+};
+
 const CURRENCY_LABELS = {
   USD: "USD 美元",
   HKD: "HKD 港币",
@@ -35,7 +60,6 @@ const CURRENCY_LABELS = {
   GBP: "GBP 英镑"
 };
 
-// 工具函数：防止特殊字符破坏 HTML 结构
 function escapeHTML(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -44,13 +68,11 @@ function escapeHTML(str) {
     .replace(/"/g, "&quot;");
 }
 
-// 工具函数：把任意外币金额按当前汇率折算为人民币
 function toCNY(amount, currency) {
   const rate = state.ratesToCNY[currency] || 0;
   return amount * rate;
 }
 
-// 工具函数：格式化原币显示（例如 3,000 JPY）
 function formatLocalPrice(amount, currency) {
   const formatted = Number(amount).toLocaleString("zh-CN", {
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
@@ -59,12 +81,25 @@ function formatLocalPrice(amount, currency) {
   return `${formatted} ${currency}`;
 }
 
-/**
- * 【新手必学原理 4：调用公开 API 获取实时数据】
- * 使用浏览器原生 fetch() 访问免密钥公开汇率接口（以 CNY 为基准）。
- * 接口返回形如：{ rates: { USD: 0.138, JPY: 21.2, ... } }（代表 1 人民币等于多少外币）
- * 我们用 1 / rate 就能算出「1 单位外币等于多少人民币」！
- */
+function formatCNY(val) {
+  return val >= 1000
+    ? val.toLocaleString("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : val.toFixed(2);
+}
+
+// 构建品牌与子套餐的快速索引表
+function buildCatalogMaps() {
+  const serviceMap = {};
+  const planMap = {};
+  AI_SERVICES.forEach((svc) => {
+    serviceMap[svc.id] = svc;
+    (svc.plans || []).forEach((p) => {
+      planMap[p.id] = { ...p, serviceId: svc.id, serviceName: svc.name, badgeColor: svc.badgeColor };
+    });
+  });
+  return { serviceMap, planMap };
+}
+
 async function fetchLiveExchangeRates() {
   const badge = document.getElementById("rateStatusBadge");
   badge.className = "status-badge status-loading";
@@ -72,9 +107,7 @@ async function fetchLiveExchangeRates() {
 
   try {
     const response = await fetch("https://open.er-api.com/v6/latest/CNY");
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
 
     if (data && data.rates) {
@@ -97,7 +130,6 @@ async function fetchLiveExchangeRates() {
       badge.textContent = `● ${state.rateUpdatedAt}`;
     }
   } catch (err) {
-    // 网络受限或断网时优雅降级，不影响工具正常使用
     state.isLiveRate = false;
     badge.className = "status-badge status-fallback";
     badge.textContent = "● 离线兜底汇率（联网可刷新）";
@@ -106,28 +138,26 @@ async function fetchLiveExchangeRates() {
   renderAll();
 }
 
-/**
- * 为原始价格数据计算人民币价格与对比美区省钱比例
- */
+// 为每条价格数据关联所属套餐的美区基准价，算出折合人民币与省钱百分比
 function getEnrichedPricingList() {
-  const serviceMap = {};
-  AI_SERVICES.forEach((s) => {
-    serviceMap[s.id] = s;
-  });
+  const { serviceMap, planMap } = buildCatalogMaps();
 
   return PRICING_DATA.map((item) => {
     const service = serviceMap[item.serviceId];
+    const plan = planMap[item.planId];
+    const usBaseUSD = plan ? plan.usBaseUSD : 20.0;
     const cnyPrice = toCNY(item.price, item.currency);
-    const usBaseCNY = toCNY(service.usBaseUSD, "USD");
-    // 正数代表比美区省钱 %，负数代表比美区更贵 %
+    const usBaseCNY = toCNY(usBaseUSD, "USD");
     const savingsPercent =
       usBaseCNY > 0 ? ((usBaseCNY - cnyPrice) / usBaseCNY) * 100 : 0;
 
     return {
       ...item,
-      serviceName: service.name,
-      serviceColor: service.badgeColor,
-      usBaseUSD: service.usBaseUSD,
+      serviceName: service ? service.name : item.serviceId,
+      serviceColor: service ? service.badgeColor : "#2563eb",
+      planDisplayName: plan ? plan.name : item.planName || item.serviceId,
+      tierLevel: plan ? plan.tierLevel : item.tierLevel || "standard",
+      usBaseUSD,
       usBaseCNY,
       cnyPrice,
       savingsPercent
@@ -135,20 +165,28 @@ function getEnrichedPricingList() {
   });
 }
 
-/**
- * 【新手必学原理 5：数组的筛选 filter 与排序 sort】
- * 根据用户在界面上选的下拉框和搜索词，实时挑出符合条件的数据并排好名次
- */
 function getFilteredAndSortedRows(enrichedList) {
   const q = state.searchQuery.trim().toLowerCase();
 
   const filtered = enrichedList.filter((row) => {
-    if (
-      state.selectedServiceId !== "all" &&
-      row.serviceId !== state.selectedServiceId
-    ) {
-      return false;
+    // 第一级与第二级联动过滤
+    if (state.selectedServiceId === "all") {
+      if (
+        state.selectedTierLevel !== "all_tiers" &&
+        row.tierLevel !== state.selectedTierLevel
+      ) {
+        return false;
+      }
+    } else {
+      if (row.serviceId !== state.selectedServiceId) return false;
+      if (
+        state.selectedPlanId !== "all_brand_plans" &&
+        row.planId !== state.selectedPlanId
+      ) {
+        return false;
+      }
     }
+
     if (state.difficulty !== "all" && row.difficulty !== state.difficulty) {
       return false;
     }
@@ -157,31 +195,41 @@ function getFilteredAndSortedRows(enrichedList) {
     }
     if (q) {
       const haystack =
-        `${row.country} ${row.currency} ${row.serviceName} ${row.channel} ${row.note}`.toLowerCase();
-      if (!haystack.includes(q)) {
-        return false;
-      }
+        `${row.country} ${row.currency} ${row.serviceName} ${row.planDisplayName} ${row.channel} ${row.note}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
     }
     return true;
   });
 
   filtered.sort((a, b) => {
-    if (state.sortBy === "cny_asc") {
-      return a.cnyPrice - b.cnyPrice;
-    }
-    if (state.sortBy === "cny_desc") {
-      return b.cnyPrice - a.cnyPrice;
-    }
-    if (state.sortBy === "savings_desc") {
-      return b.savingsPercent - a.savingsPercent;
-    }
+    if (state.sortBy === "cny_asc") return a.cnyPrice - b.cnyPrice;
+    if (state.sortBy === "cny_desc") return b.cnyPrice - a.cnyPrice;
+    if (state.sortBy === "savings_desc") return b.savingsPercent - a.savingsPercent;
     return 0;
   });
 
   return filtered;
 }
 
-// 渲染顶部黑色汇率条
+function renderScrapeMeta() {
+  const el = document.getElementById("scrapeMetaBadge");
+  if (!el) return;
+  if (typeof DATA_META !== "undefined" && DATA_META.lastScrapedAt) {
+    const dt = new Date(DATA_META.lastScrapedAt);
+    const dateStr = dt.toLocaleString("zh-CN", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    const planCount = DATA_META.totalPlansTracked || 19;
+    const recCount = DATA_META.totalRecords || PRICING_DATA.length;
+    el.textContent = `📦 实测 ${planCount} 个套餐 | ${recCount} 条价格 (${dateStr})`;
+  } else {
+    el.textContent = "📦 本地多套餐价格库";
+  }
+}
+
 function renderRateTicker() {
   const ticker = document.getElementById("rateTicker");
   const displayItems = [
@@ -206,63 +254,89 @@ function renderRateTicker() {
       .join("");
 }
 
-// 渲染 6 大 AI 全球最低价概览卡片
+// 渲染顶部 6 大 AI 品牌及其旗下所有子套餐全球最低价速览卡片
 function renderServiceOverview(enrichedList) {
   const grid = document.getElementById("serviceOverviewGrid");
 
-  const cardsHTML = AI_SERVICES.map((service) => {
-    const rows = enrichedList
-      .filter((r) => r.serviceId === service.id)
-      .sort((a, b) => a.cnyPrice - b.cnyPrice);
+  grid.innerHTML = AI_SERVICES.map((service) => {
+    const isBrandActive = state.selectedServiceId === service.id;
 
-    const cheapest = rows[0];
-    const usBaseCNY = toCNY(service.usBaseUSD, "USD");
-    const isActive = state.selectedServiceId === service.id;
-    const maxSave = cheapest ? Math.max(0, cheapest.savingsPercent) : 0;
+    const plansHTML = (service.plans || [])
+      .map((plan) => {
+        const planRows = enrichedList
+          .filter((r) => r.planId === plan.id)
+          .sort((a, b) => a.cnyPrice - b.cnyPrice);
+        const lowest = planRows[0];
+        const isPlanSelected =
+          isBrandActive && state.selectedPlanId === plan.id;
+
+        const lowestText = lowest
+          ? `${lowest.flag} ¥${ lowest.cnyPrice >= 100 ? lowest.cnyPrice.toFixed(0) : lowest.cnyPrice.toFixed(1) }起`
+          : "--";
+
+        return `
+          <div
+            class="card-plan-item ${isPlanSelected ? "plan-selected" : ""}"
+            data-jump-service="${service.id}"
+            data-jump-plan="${plan.id}"
+            title="${escapeHTML(plan.name)}: ${escapeHTML(plan.desc)}"
+          >
+            <span class="card-plan-left">
+              <span class="card-plan-name">${escapeHTML(plan.shortName)}</span>
+              <span class="card-plan-usd">$${plan.usBaseUSD}</span>
+            </span>
+            <span class="card-plan-right">${lowestText}</span>
+          </div>
+        `;
+      })
+      .join("");
 
     return `
-      <div class="service-card ${isActive ? "active" : ""}" data-service-id="${service.id}">
-        <div class="service-card-top">
+      <div class="service-card ${isBrandActive ? "active" : ""}">
+        <div class="service-card-top" data-brand-header="${service.id}">
           <span class="service-dot-name">
             <span class="service-dot" style="background:${service.badgeColor}"></span>
             ${escapeHTML(service.name)}
           </span>
-          ${
-            maxSave >= 1
-              ? `<span class="service-save-pill">最高省 ${maxSave.toFixed(0)}%</span>`
-              : `<span class="currency-tag">全球同价</span>`
-          }
+          <span class="plan-count-tag">${service.plans.length} 个档位</span>
         </div>
-        <div class="service-lowest-row">
-          <span class="service-lowest-cny">¥${cheapest ? cheapest.cnyPrice.toFixed(1) : "--"}</span>
-          <span class="service-lowest-country">/月 起 (${cheapest ? cheapest.flag + " " + escapeHTML(cheapest.country) : "--"})</span>
-        </div>
-        <div class="service-us-compare">
-          美区基准 $${service.usBaseUSD} ≈ ¥${usBaseCNY.toFixed(1)}
+        <div class="card-plans-list">
+          ${plansHTML}
         </div>
       </div>
     `;
   }).join("");
 
-  grid.innerHTML = cardsHTML;
+  // 点击品牌标题：切换到该品牌的默认主力套餐
+  grid.querySelectorAll("[data-brand-header]").forEach((header) => {
+    header.addEventListener("click", () => {
+      const svcId = header.getAttribute("data-brand-header");
+      const svc = AI_SERVICES.find((s) => s.id === svcId);
+      state.selectedServiceId = svcId;
+      state.selectedPlanId = svc ? svc.defaultPlanId : "all_brand_plans";
+      renderAll();
+    });
+  });
 
-  // 绑定点击卡片切换 AI 筛选
-  grid.querySelectorAll(".service-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const id = card.getAttribute("data-service-id");
-      // 再次点击已选中的卡片可切回“全部 AI”
-      state.selectedServiceId = state.selectedServiceId === id ? "all" : id;
+  // 点击卡片内任意具体子套餐：精准跳转到该套餐的全球比价排行
+  grid.querySelectorAll("[data-jump-plan]").forEach((item) => {
+    item.addEventListener("click", () => {
+      state.selectedServiceId = item.getAttribute("data-jump-service");
+      state.selectedPlanId = item.getAttribute("data-jump-plan");
       renderAll();
     });
   });
 }
 
-// 渲染 AI 切换标签按钮
+// 渲染第一行：AI 品牌标签
 function renderServiceTabs() {
   const container = document.getElementById("serviceTabs");
   const allTabs = [
-    { id: "all", name: "🌐 全部 AI 混排总榜" },
-    ...AI_SERVICES.map((s) => ({ id: s.id, name: s.name }))
+    { id: "all", label: "🌐 全部品牌横向对比" },
+    ...AI_SERVICES.map((s) => ({
+      id: s.id,
+      label: `${s.name} (${s.plans.length}档)`
+    }))
   ];
 
   container.innerHTML = allTabs
@@ -273,7 +347,7 @@ function renderServiceTabs() {
         class="tab-btn ${state.selectedServiceId === tab.id ? "active" : ""}"
         data-tab-id="${tab.id}"
       >
-        ${escapeHTML(tab.name)}
+        ${escapeHTML(tab.label)}
       </button>
     `
     )
@@ -281,13 +355,120 @@ function renderServiceTabs() {
 
   container.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.selectedServiceId = btn.getAttribute("data-tab-id");
+      const nextId = btn.getAttribute("data-tab-id");
+      state.selectedServiceId = nextId;
+      if (nextId !== "all") {
+        const svc = AI_SERVICES.find((s) => s.id === nextId);
+        // 如果之前选的子套餐不属于这个新品牌，自动切到该品牌的默认主力档（如 Plus/Pro）
+        const belongs =
+          svc && svc.plans.some((p) => p.id === state.selectedPlanId);
+        if (!belongs) {
+          state.selectedPlanId = svc ? svc.defaultPlanId : "all_brand_plans";
+        }
+      }
       renderAll();
     });
   });
 }
 
-// 渲染 KPI 统计卡片
+// 渲染第二行：子套餐按钮（单品牌模式）或 跨品牌同档位对比按钮（全部品牌模式）
+function renderPlanSubTabs() {
+  const subContainer = document.getElementById("planSubTabs");
+  const descBar = document.getElementById("planDescBar");
+
+  if (state.selectedServiceId === "all") {
+    const tierButtons = [
+      { id: "standard", label: TIER_LEVEL_META.standard.label },
+      { id: "entry", label: TIER_LEVEL_META.entry.label },
+      { id: "pro", label: TIER_LEVEL_META.pro.label },
+      { id: "ultra", label: TIER_LEVEL_META.ultra.label },
+      { id: "all_tiers", label: "📋 全网 19 个套餐混排总榜" }
+    ];
+
+    subContainer.innerHTML =
+      `<span class="subtabs-label">同档位横向 PK：</span>` +
+      tierButtons
+        .map(
+          (t) => `
+          <button
+            type="button"
+            class="subtab-btn ${state.selectedTierLevel === t.id ? "active" : ""}"
+            data-tier-id="${t.id}"
+          >
+            ${escapeHTML(t.label)}
+          </button>
+        `
+        )
+        .join("");
+
+    if (state.selectedTierLevel === "all_tiers") {
+      descBar.textContent =
+        "💡 当前展示全网 6 大 AI 共 19 个细分套餐的全部地区记录（建议按上方档位筛选，同级别比价更直观）。";
+    } else {
+      const meta = TIER_LEVEL_META[state.selectedTierLevel];
+      descBar.textContent = `💡 档位说明：${meta.desc}`;
+    }
+
+    subContainer.querySelectorAll("[data-tier-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedTierLevel = btn.getAttribute("data-tier-id");
+        renderAll();
+      });
+    });
+    return;
+  }
+
+  // 单一品牌模式：展示该品牌旗下的所有套餐按钮
+  const svc = AI_SERVICES.find((s) => s.id === state.selectedServiceId);
+  if (!svc) return;
+
+  const planButtons = [
+    ...svc.plans.map((p) => {
+      const tierTag = TIER_LEVEL_META[p.tierLevel]
+        ? TIER_LEVEL_META[p.tierLevel].shortTag.split(" ")[0]
+        : "";
+      return {
+        id: p.id,
+        label: `${tierTag} ${p.name} ($${p.usBaseUSD})`
+      };
+    }),
+    { id: "all_brand_plans", label: `📋 ${svc.name} 全部 ${svc.plans.length} 个套餐同屏对比` }
+  ];
+
+  subContainer.innerHTML =
+    `<span class="subtabs-label">选择 ${escapeHTML(svc.name)} 套餐档位：</span>` +
+    planButtons
+      .map(
+        (b) => `
+        <button
+          type="button"
+          class="subtab-btn ${state.selectedPlanId === b.id ? "active" : ""}"
+          data-plan-id="${b.id}"
+        >
+          ${escapeHTML(b.label)}
+        </button>
+      `
+      )
+      .join("");
+
+  if (state.selectedPlanId === "all_brand_plans") {
+    descBar.textContent = `💡 ${svc.name} 全系概览：${svc.desc}`;
+  } else {
+    const activePlan = svc.plans.find((p) => p.id === state.selectedPlanId);
+    if (activePlan) {
+      const baseCNY = toCNY(activePlan.usBaseUSD, "USD");
+      descBar.textContent = `💡 当前套餐【${activePlan.name}】：${activePlan.desc}（官方美区基准 $${activePlan.usBaseUSD}/月 ≈ ¥${formatCNY(baseCNY)}）`;
+    }
+  }
+
+  subContainer.querySelectorAll("[data-plan-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedPlanId = btn.getAttribute("data-plan-id");
+      renderAll();
+    });
+  });
+}
+
 function renderKPIs(filteredRows) {
   const cheapestPriceEl = document.getElementById("kpiCheapestPrice");
   const cheapestMetaEl = document.getElementById("kpiCheapestMeta");
@@ -308,43 +489,69 @@ function renderKPIs(filteredRows) {
   const lowest = byPriceAsc[0];
   const highest = byPriceAsc[byPriceAsc.length - 1];
 
-  cheapestPriceEl.textContent = `¥${lowest.cnyPrice.toFixed(2)} /月`;
-  cheapestMetaEl.textContent = `${lowest.flag} ${lowest.country} · ${lowest.serviceName} (${formatLocalPrice(lowest.price, lowest.currency)})`;
+  cheapestPriceEl.textContent = `¥${formatCNY(lowest.cnyPrice)} /月`;
+  cheapestMetaEl.textContent = `${lowest.flag} ${lowest.country} | ${lowest.planDisplayName} (${lowest.rawDisplay || formatLocalPrice(lowest.price, lowest.currency)})`;
 
-  highestPriceEl.textContent = `¥${highest.cnyPrice.toFixed(2)} /月`;
-  highestMetaEl.textContent = `${highest.flag} ${highest.country} · ${highest.serviceName} (比最低价贵 ¥${(highest.cnyPrice - lowest.cnyPrice).toFixed(1)})`;
+  highestPriceEl.textContent = `¥${formatCNY(highest.cnyPrice)} /月`;
+  highestMetaEl.textContent = `${highest.flag} ${highest.country} | ${highest.planDisplayName} (比最低价贵 ¥${formatCNY(highest.cnyPrice - lowest.cnyPrice)})`;
 
-  if (state.selectedServiceId === "all") {
-    const std20 = toCNY(20, "USD");
-    usBasePriceEl.textContent = `¥${std20.toFixed(2)} /月`;
-    usBaseMetaEl.textContent = "主流 AI 美区标准档 ($20/月) 折算";
+  // 美区基准价卡片根据当前所选套餐动态显示
+  const { planMap } = buildCatalogMaps();
+  if (
+    state.selectedServiceId !== "all" &&
+    state.selectedPlanId !== "all_brand_plans" &&
+    planMap[state.selectedPlanId]
+  ) {
+    const plan = planMap[state.selectedPlanId];
+    const baseCNY = toCNY(plan.usBaseUSD, "USD");
+    usBasePriceEl.textContent = `¥${formatCNY(baseCNY)} /月`;
+    usBaseMetaEl.textContent = `${plan.name} 美区官方基准 ($${plan.usBaseUSD}/月)`;
   } else {
-    const svc = AI_SERVICES.find((s) => s.id === state.selectedServiceId);
-    const baseCNY = toCNY(svc.usBaseUSD, "USD");
-    usBasePriceEl.textContent = `¥${baseCNY.toFixed(2)} /月`;
-    usBaseMetaEl.textContent = `${svc.name} 美区基准 ($${svc.usBaseUSD}/月)`;
+    const uniqueUSDs = [...new Set(filteredRows.map((r) => r.usBaseUSD))].sort(
+      (a, b) => a - b
+    );
+    if (uniqueUSDs.length === 1) {
+      const usd = uniqueUSDs[0];
+      usBasePriceEl.textContent = `¥${formatCNY(toCNY(usd, "USD"))} /月`;
+      usBaseMetaEl.textContent = `当前档位美区基准 ($${usd}/月)`;
+    } else {
+      const minUSD = uniqueUSDs[0];
+      const maxUSD = uniqueUSDs[uniqueUSDs.length - 1];
+      usBasePriceEl.textContent = `¥${toCNY(minUSD, "USD").toFixed(0)} ~ ¥${toCNY(maxUSD, "USD").toFixed(0)}`;
+      usBaseMetaEl.textContent = `所含套餐美区基准区间 ($${minUSD} ~ $${maxUSD}/月)`;
+    }
   }
 }
 
-// 渲染核心排行榜表格
 function renderRankingTable(filteredRows) {
   const tbody = document.getElementById("rankingTableBody");
   const titleEl = document.getElementById("rankingTitle");
   const countEl = document.getElementById("rankingCountText");
+  const { serviceMap, planMap } = buildCatalogMaps();
 
-  const currentService = AI_SERVICES.find(
-    (s) => s.id === state.selectedServiceId
-  );
-  titleEl.textContent = currentService
-    ? `${currentService.name} 各国订阅价格人民币排行榜`
-    : "全部主流 AI 各国订阅价格人民币混排总榜";
-  countEl.textContent = `当前匹配 ${filteredRows.length} 个地区/渠道方案`;
+  if (state.selectedServiceId === "all") {
+    if (state.selectedTierLevel === "all_tiers") {
+      titleEl.textContent = "全网主流 AI 全系 19 个套餐各国人民币总排行";
+    } else {
+      titleEl.textContent = `跨品牌对比：${TIER_LEVEL_META[state.selectedTierLevel].label} 各国人民币排行榜`;
+    }
+  } else {
+    const svc = serviceMap[state.selectedServiceId];
+    if (state.selectedPlanId === "all_brand_plans") {
+      titleEl.textContent = `${svc.name} 全系 ${svc.plans.length} 个套餐各国人民币对比榜`;
+    } else {
+      const plan = planMap[state.selectedPlanId];
+      titleEl.textContent = `${plan ? plan.name : svc.name} 各国订阅价格人民币排行榜`;
+    }
+  }
+
+  countEl.textContent = `当前匹配 ${filteredRows.length} 条地区/套餐方案`;
 
   if (filteredRows.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="8" class="empty-state">
-          没有找到匹配的价格记录，请尝试放宽筛选条件或清空搜索词。
+          没有找到匹配的价格记录，请尝试切换其他套餐档位或放宽筛选条件。
         </td>
       </tr>
     `;
@@ -366,16 +573,17 @@ function renderRankingTable(filteredRows) {
       const rankIcon =
         rank === 1 ? "🥇 1" : rank === 2 ? "🥈 2" : rank === 3 ? "🥉 3" : rank;
 
-      // 进度条长度与颜色
-      const barWidthPct = Math.max(12, Math.min(100, (row.cnyPrice / maxCNY) * 100));
+      const barWidthPct = Math.max(
+        10,
+        Math.min(100, (row.cnyPrice / maxCNY) * 100)
+      );
       let barColor = "#2563eb";
       if (row.savingsPercent >= 8) barColor = "#059669";
       else if (row.savingsPercent <= -8) barColor = "#ef4444";
 
-      // 对比美区差价徽章
       let diffHTML = "";
       if (Math.abs(row.savingsPercent) < 0.8) {
-        diffHTML = `<span class="diff-badge diff-base">美区同价基准</span>`;
+        diffHTML = `<span class="diff-badge diff-base">美区基准 ($${row.usBaseUSD})</span>`;
       } else if (row.savingsPercent > 0) {
         const saveRMB = row.usBaseCNY - row.cnyPrice;
         diffHTML = `<span class="diff-badge diff-save">省 ${row.savingsPercent.toFixed(1)}% (-¥${saveRMB.toFixed(1)})</span>`;
@@ -385,6 +593,8 @@ function renderRankingTable(filteredRows) {
       }
 
       const diffInfo = difficultyMeta[row.difficulty] || difficultyMeta.medium;
+      const tierInfo =
+        TIER_LEVEL_META[row.tierLevel] || TIER_LEVEL_META.standard;
 
       return `
         <tr>
@@ -399,15 +609,18 @@ function renderRankingTable(filteredRows) {
             </div>
           </td>
           <td>
-            <span class="ai-pill">
-              <span class="service-dot" style="background:${row.serviceColor}"></span>
-              ${escapeHTML(row.serviceName)}
-            </span>
+            <div class="plan-cell-stack">
+              <span class="ai-pill">
+                <span class="service-dot" style="background:${row.serviceColor}"></span>
+                ${escapeHTML(row.planDisplayName)}
+              </span>
+              <span class="tier-tag ${tierInfo.cls}">${tierInfo.shortTag}</span>
+            </div>
           </td>
           <td class="local-price">${escapeHTML(row.rawDisplay || formatLocalPrice(row.price, row.currency))}</td>
           <td class="col-cny">
             <div class="cny-price-wrap">
-              <span class="cny-price-num">¥${row.cnyPrice.toFixed(2)}</span>
+              <span class="cny-price-num">¥${formatCNY(row.cnyPrice)}</span>
               <div class="price-bar-track">
                 <div class="price-bar-fill" style="width:${barWidthPct.toFixed(1)}%; background:${barColor}"></div>
               </div>
@@ -427,7 +640,6 @@ function renderRankingTable(filteredRows) {
     .join("");
 }
 
-// 外币速算小工具更新
 function updateMiniCalculator() {
   const amountInput = document.getElementById("calcAmountInput");
   const currencySelect = document.getElementById("calcCurrencySelect");
@@ -440,28 +652,9 @@ function updateMiniCalculator() {
     return;
   }
   const cny = toCNY(amount, currency);
-  resultEl.textContent = `¥ ${cny.toFixed(2)}`;
+  resultEl.textContent = `¥ ${formatCNY(cny)}`;
 }
 
-// 渲染顶部采集元数据徽章
-function renderScrapeMeta() {
-  const el = document.getElementById("scrapeMetaBadge");
-  if (!el) return;
-  if (typeof DATA_META !== "undefined" && DATA_META.lastScrapedAt) {
-    const dt = new Date(DATA_META.lastScrapedAt);
-    const dateStr = dt.toLocaleString("zh-CN", {
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-    el.textContent = `📦 App Store 实测标价 (${dateStr} 采集 | ${DATA_META.successCount} 条)`;
-  } else {
-    el.textContent = "📦 本地静态价格库";
-  }
-}
-
-// 统一刷新整个看板界面
 function renderAll() {
   const enrichedList = getEnrichedPricingList();
   const filteredRows = getFilteredAndSortedRows(enrichedList);
@@ -470,14 +663,13 @@ function renderAll() {
   renderRateTicker();
   renderServiceOverview(enrichedList);
   renderServiceTabs();
+  renderPlanSubTabs();
   renderKPIs(filteredRows);
   renderRankingTable(filteredRows);
   updateMiniCalculator();
 }
 
-// 页面初始化与事件绑定
 function initApp() {
-  // 初始化外币速算下拉框
   const currencySelect = document.getElementById("calcCurrencySelect");
   currencySelect.innerHTML = Object.keys(CURRENCY_LABELS)
     .map(
@@ -486,7 +678,6 @@ function initApp() {
     )
     .join("");
 
-  // 监听筛选器与搜索输入事件
   document.getElementById("difficultyFilter").addEventListener("change", (e) => {
     state.difficulty = e.target.value;
     renderAll();
@@ -514,7 +705,6 @@ function initApp() {
     .getElementById("refreshRatesBtn")
     .addEventListener("click", fetchLiveExchangeRates);
 
-  // 先用本地兜底数据秒开渲染首屏，随后异步拉取最新实时外汇牌价
   renderAll();
   fetchLiveExchangeRates();
 }

@@ -65,11 +65,11 @@
   </header>
 
   <main class="container main-content">
-    <!-- 区域 1：各主流 AI 全球最低价横向速览卡片（点击可快速筛选该 AI） -->
+    <!-- 区域 1：各主流 AI 全系套餐全球最低价横向速览卡片 -->
     <section class="section-block">
       <div class="section-header">
-        <h2>主流 AI 全球最低价速览</h2>
-        <span class="section-hint">点击任意 AI 卡片可单独查看该产品的各国价格排行</span>
+        <h2>主流 AI 全系套餐全球最低价速览（共 19 个档位）</h2>
+        <span class="section-hint">点击卡片内的任意具体套餐（如 Plus / Pro 200 / Ultra），可直接跳转该套餐各国排行</span>
       </div>
       <!-- 【新手必学原理 2：动态挂载点】这里留空，由 app.js 读取 data.js 自动生成卡片 -->
       <div id="serviceOverviewGrid" class="service-grid"></div>
@@ -115,11 +115,15 @@
       </div>
     </section>
 
-    <!-- 区域 3：筛选与排序控制栏 -->
+    <!-- 区域 3：筛选与排序控制栏（支持 AI 品牌 -> 具体套餐档位 二级联动） -->
     <section class="controls-panel">
-      <!-- AI 产品标签切换 -->
-      <div class="tabs-row" id="serviceTabs">
-        <!-- 由 app.js 动态渲染：全部 AI + 各具体 AI -->
+      <!-- 第一级：AI 品牌标签切换 -->
+      <div class="tabs-row" id="serviceTabs"></div>
+
+      <!-- 第二级：具体套餐切换（选单品牌时）或 跨品牌档位切换（选全部品牌时） -->
+      <div class="subtabs-wrap">
+        <div class="subtabs-row" id="planSubTabs"></div>
+        <div class="plan-desc-bar" id="planDescBar"></div>
       </div>
 
       <!-- 多条件组合过滤器 -->
@@ -179,10 +183,10 @@
             <tr>
               <th class="col-rank">排行</th>
               <th>国家 / 地区</th>
-              <th>AI 产品</th>
+              <th>AI 产品 &amp; 套餐档位</th>
               <th>当地原币月费</th>
               <th class="col-cny">实时折合人民币 (CNY)</th>
-              <th>对比美区基准</th>
+              <th>对比该套餐美区基准</th>
               <th>订阅渠道 &amp; 开通难度</th>
               <th>实操说明与税费提示</th>
             </tr>

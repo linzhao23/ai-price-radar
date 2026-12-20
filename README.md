@@ -23,7 +23,7 @@
 
 ### ✨ 核心特性
 
-- **主流 AI 全覆盖**：支持 **ChatGPT Plus**、**Claude Pro**、**Gemini Advanced (Google AI Pro)**、**Perplexity Pro**、**Cursor Pro** 与 **SuperGrok** 横向比价。
+- **主流 AI 全系 19 个套餐全覆盖**：不仅支持主流标准档，还涵盖同一产品的入门档与高阶旗舰档（如 **ChatGPT** `Go / Plus / Pro 100 / Pro 200`、**Claude** `Pro / Max / Ultra`、**Gemini** `AI Plus / AI Pro / AI Ultra`、**Perplexity** `Pro / Max`、**Cursor** `Pro / Pro+ / Ultra`、**Grok** `Lite / SuperGrok / Plus / Heavy`），支持单品牌多套餐切换与跨品牌同档位横向 PK。
 - **11 国官方商店实测采集**：通过 Node.js 并发采集脚本（`scripts/fetch-prices.js`）直接解析美、日、港、马、巴、土、印、尼、埃、德、英等地区 Apple App Store 官方公开内购数据，告别过时攻略贴。
 - **实时外汇折算与省钱排行**：前端自动同步实时外汇接口（断网自动降级离线兜底汇率），精确计算各地区对比美区基准价的**省钱比例（%）**与差价金额，并附带便携外币转人民币速算器。
 - **实操友好度分级**：按开通门槛标注 `🟢 新手友好（礼品卡/国际卡易过）`、`🟡 一般门槛`、`🔴 风控较严（需当地本国卡）` 及当地数字税（VAT/GST）提示。
@@ -65,7 +65,7 @@ npm run scrape
 
 ### ✨ Key Features
 
-- **Mainstream AI Subscriptions Tracked**: Compare monthly plans for **ChatGPT Plus**, **Claude Pro**, **Gemini Advanced (Google AI Pro)**, **Perplexity Pro**, **Cursor Pro**, and **SuperGrok**.
+- **19 Multi-Tier Plans Across 6 AI Brands**: Track entry, standard, pro, and ultra tiers side-by-side—including **ChatGPT** (`Go`, `Plus`, `Pro 100`, `Pro 200`), **Claude** (`Pro`, `Max`, `Ultra`), **Gemini** (`Google AI Plus`, `Google AI Pro`, `Google AI Ultra`), **Perplexity** (`Pro`, `Max`), **Cursor** (`Pro`, `Pro+`, `Ultra`), and **Grok** (`Lite`, `SuperGrok`, `Plus`, `Heavy`).
 - **Automated Multi-Country Storefront Scraping**: Uses a concurrent Node.js scraper (`scripts/fetch-prices.js`) to extract official regional In-App Purchase tiers across **US, Japan, Hong Kong, Malaysia, Brazil, Turkey, India, Nigeria, Egypt, Eurozone (Germany), and the UK**.
 - **Live FX Conversion & Savings Leaderboard**: Automatically fetches daily exchange rates in the browser (with offline fallback rates), ranks countries from cheapest to most expensive, calculates percentage savings against the US baseline, and includes a built-in currency converter widget.
 - **Payment Friction & Tax Insights**: Filter by subscription channel (`Web Direct` vs. `App Store / Google Play`) and payment accessibility (`Easy / Gift Card Friendly`, `Medium`, `Strict Local Card Required`), complete with VAT/GST notes.

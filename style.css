@@ -198,10 +198,10 @@ body {
   color: var(--text-muted);
 }
 
-/* ================= 6 大 AI 速览卡片矩阵 ================= */
+/* ================= 6 大 AI 全系多套餐速览卡片矩阵 ================= */
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(192px, 1fr));
   gap: 12px;
 }
 
@@ -209,17 +209,15 @@ body {
   background: var(--bg-card);
   border: 1.5px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 14px;
-  cursor: pointer;
+  padding: 13px;
   transition: all 0.16s ease;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .service-card:hover {
-  transform: translateY(-2px);
   border-color: #93c5fd;
   box-shadow: var(--shadow-md);
 }
@@ -235,6 +233,9 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  cursor: pointer;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-color);
 }
 
 .service-dot-name {
@@ -242,7 +243,7 @@ body {
   align-items: center;
   gap: 7px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 .service-dot {
@@ -252,36 +253,69 @@ body {
   flex-shrink: 0;
 }
 
-.service-save-pill {
+.plan-count-tag {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: #f1f5f9;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--green-bg);
-  color: var(--green);
 }
 
-.service-lowest-row {
+.card-plans-list {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.card-plan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  margin-top: 2px;
-}
-
-.service-lowest-cny {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.service-lowest-country {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  cursor: pointer;
   font-size: 12px;
+  transition: all 0.14s ease;
+}
+
+.card-plan-item:hover {
+  background: var(--primary-soft);
+  border-color: #bfdbfe;
+}
+
+.card-plan-item.plan-selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  font-weight: 700;
+}
+
+.card-plan-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.card-plan-name {
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.card-plan-usd {
+  font-size: 11px;
   color: var(--text-muted);
 }
 
-.service-us-compare {
-  font-size: 11.5px;
-  color: var(--text-muted);
+.card-plan-right {
+  font-weight: 700;
+  color: var(--green);
+  white-space: nowrap;
+  font-size: 12px;
 }
 
 /* ================= KPI 核心指标与外币速算器 ================= */
@@ -400,6 +434,96 @@ body {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
+}
+
+/* 二级套餐 / 档位联动切换栏 */
+.subtabs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.subtabs-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subtabs-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.subtab-btn {
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-main);
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.subtab-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.subtab-btn.active {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+.plan-desc-bar {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+/* 表格中的套餐档位小徽章 */
+.plan-cell-stack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tier-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.tier-entry {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.tier-standard {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.tier-pro {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.tier-ultra {
+  background: #f5f3ff;
+  color: #6d28d9;
 }
 
 .filters-row {
