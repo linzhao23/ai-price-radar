@@ -1,0 +1,16 @@
+# .assetsignore —— 告诉 Cloudflare 只把真正的网页和 SEO 文件发布到公网
+# 【防黑加固：最小暴露面原则】后台采集脚本、Git 工作流和工程配置不对外公开访问
+node_modules/
+.git/
+.github/
+.gitignore
+.assetsignore
+scripts/
+server.js
+package.json
+package-lock.json
+bun.lock
+bun.lockb
+wrangler.jsonc
+wrangler.toml
+README.md

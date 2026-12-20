@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ai-price-radar.1159882124.workers.dev/sitemap.xml
