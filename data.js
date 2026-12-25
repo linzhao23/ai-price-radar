@@ -1,17 +1,17 @@
 /**
  * data.js —— 由 scripts/fetch-prices.js 自动采集生成的多套餐数据仓库
- * 最近一次自动采集时间: 2026-12-24T04:05:39.951Z
- * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 4.0s)
+ * 最近一次自动采集时间: 2026-12-25T03:51:07.599Z
+ * 覆盖套餐档位: 19 个 | 价格记录总数: 168 条 (耗时 5.2s)
  */
 
 const DATA_META = {
-  "lastScrapedAt": "2026-12-24T04:05:39.951Z",
+  "lastScrapedAt": "2026-12-25T03:51:07.599Z",
   "totalStoreChecks": 55,
   "successStoreCount": 53,
   "failStoreCount": 2,
   "totalPlansTracked": 19,
-  "totalRecords": 169,
-  "elapsedSeconds": 4
+  "totalRecords": 168,
+  "elapsedSeconds": 5.2
 };
 
 const AI_SERVICES = [
@@ -1342,21 +1342,6 @@ const PRICING_DATA = [
   },
   {
     "serviceId": "gemini",
-    "planId": "gemini_plus",
-    "planName": "Google AI Plus",
-    "tierLevel": "entry",
-    "country": "日本",
-    "flag": "🇯🇵",
-    "currency": "JPY",
-    "price": 720,
-    "rawDisplay": "¥720",
-    "channel": "App Store / Play",
-    "difficulty": "easy",
-    "source": "App Store 实时采集",
-    "note": "含日本消费税；支持日区 Apple 礼品卡充值，新手友好度最高（实测内购项：Google AI Plus (400 GB) = ¥720）"
-  },
-  {
-    "serviceId": "gemini",
     "planId": "gemini_pro",
     "planName": "Google AI Pro",
     "tierLevel": "standard",
@@ -1378,12 +1363,12 @@ const PRICING_DATA = [
     "country": "日本",
     "flag": "🇯🇵",
     "currency": "JPY",
-    "price": 32000,
-    "rawDisplay": "¥32,000",
+    "price": 14500,
+    "rawDisplay": "¥14,500",
     "channel": "App Store / Play",
     "difficulty": "easy",
     "source": "App Store 实时采集",
-    "note": "含日本消费税；支持日区 Apple 礼品卡充值，新手友好度最高（实测内购项：Google AI Ultra (30 TB) = ¥32,000）"
+    "note": "含日本消费税；支持日区 Apple 礼品卡充值，新手友好度最高（实测内购项：Google AI Ultra (20 TB) = ¥14,500）"
   },
   {
     "serviceId": "gemini",
