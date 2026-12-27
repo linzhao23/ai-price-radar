@@ -1,17 +1,17 @@
 /**
  * data.js —— 由 scripts/fetch-prices.js 自动采集生成的多套餐数据仓库
- * 最近一次自动采集时间: 2026-12-26T03:48:59.918Z
- * 覆盖套餐档位: 19 个 | 价格记录总数: 166 条 (耗时 5.7s)
+ * 最近一次自动采集时间: 2026-12-27T03:24:08.693Z
+ * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 5.1s)
  */
 
 const DATA_META = {
-  "lastScrapedAt": "2026-12-26T03:48:59.918Z",
+  "lastScrapedAt": "2026-12-27T03:24:08.693Z",
   "totalStoreChecks": 55,
   "successStoreCount": 53,
   "failStoreCount": 2,
   "totalPlansTracked": 19,
-  "totalRecords": 166,
-  "elapsedSeconds": 5.7
+  "totalRecords": 169,
+  "elapsedSeconds": 5.1
 };
 
 const AI_SERVICES = [
@@ -487,6 +487,36 @@ const PRICING_DATA = [
   },
   {
     "serviceId": "chatgpt",
+    "planId": "chatgpt_go",
+    "planName": "ChatGPT Go",
+    "tierLevel": "entry",
+    "country": "土耳其",
+    "flag": "🇹🇷",
+    "currency": "TRY",
+    "price": 249.99,
+    "rawDisplay": "₺249,99",
+    "channel": "App Store / Play",
+    "difficulty": "hard",
+    "source": "App Store 实时采集",
+    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：ChatGPT Go = ₺249,99）"
+  },
+  {
+    "serviceId": "chatgpt",
+    "planId": "chatgpt_plus",
+    "planName": "ChatGPT Plus",
+    "tierLevel": "standard",
+    "country": "土耳其",
+    "flag": "🇹🇷",
+    "currency": "TRY",
+    "price": 999.99,
+    "rawDisplay": "₺999,99",
+    "channel": "App Store / Play",
+    "difficulty": "hard",
+    "source": "App Store 实时采集",
+    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：ChatGPT Plus = ₺999,99）"
+  },
+  {
+    "serviceId": "chatgpt",
     "planId": "chatgpt_pro100",
     "planName": "ChatGPT Pro 100",
     "tierLevel": "pro",
@@ -499,6 +529,21 @@ const PRICING_DATA = [
     "difficulty": "hard",
     "source": "App Store 实时采集",
     "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：ChatGPT Pro 100 = ₺5.299,99）"
+  },
+  {
+    "serviceId": "chatgpt",
+    "planId": "chatgpt_pro200",
+    "planName": "ChatGPT Pro 200",
+    "tierLevel": "ultra",
+    "country": "土耳其",
+    "flag": "🇹🇷",
+    "currency": "TRY",
+    "price": 9999.99,
+    "rawDisplay": "₺9.999,99",
+    "channel": "App Store / Play",
+    "difficulty": "hard",
+    "source": "App Store 实时采集",
+    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：ChatGPT Pro 200 = ₺9.999,99）"
   },
   {
     "serviceId": "chatgpt",
@@ -1813,12 +1858,12 @@ const PRICING_DATA = [
     "country": "土耳其",
     "flag": "🇹🇷",
     "currency": "TRY",
-    "price": 999.99,
-    "rawDisplay": "₺999,99",
+    "price": 799.99,
+    "rawDisplay": "₺799,99",
     "channel": "App Store / Play",
     "difficulty": "hard",
     "source": "App Store 实时采集",
-    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：Perplexity Pro = ₺999,99）"
+    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：Perplexity Pro = ₺799,99）"
   },
   {
     "serviceId": "perplexity",
