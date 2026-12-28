@@ -1,17 +1,17 @@
 /**
  * data.js —— 由 scripts/fetch-prices.js 自动采集生成的多套餐数据仓库
- * 最近一次自动采集时间: 2026-12-27T03:24:08.693Z
- * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 5.1s)
+ * 最近一次自动采集时间: 2026-12-28T03:53:29.356Z
+ * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 3.6s)
  */
 
 const DATA_META = {
-  "lastScrapedAt": "2026-12-27T03:24:08.693Z",
+  "lastScrapedAt": "2026-12-28T03:53:29.356Z",
   "totalStoreChecks": 55,
   "successStoreCount": 53,
   "failStoreCount": 2,
   "totalPlansTracked": 19,
   "totalRecords": 169,
-  "elapsedSeconds": 5.1
+  "elapsedSeconds": 3.6
 };
 
 const AI_SERVICES = [
@@ -1858,12 +1858,12 @@ const PRICING_DATA = [
     "country": "土耳其",
     "flag": "🇹🇷",
     "currency": "TRY",
-    "price": 799.99,
-    "rawDisplay": "₺799,99",
+    "price": 999.99,
+    "rawDisplay": "₺999,99",
     "channel": "App Store / Play",
     "difficulty": "hard",
     "source": "App Store 实时采集",
-    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：Perplexity Pro = ₺799,99）"
+    "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：Perplexity Pro = ₺999,99）"
   },
   {
     "serviceId": "perplexity",
