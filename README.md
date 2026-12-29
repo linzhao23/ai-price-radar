@@ -1,7 +1,7 @@
 # ⚡ AI 全球订阅价格雷达 | AI Regional Price Radar
 
 <p align="center">
-  <a href="https://ai-price-radar.1159882124.workers.dev/">
+  <a href="https://prices.leanutils.com/">
     <img src="https://img.shields.io/badge/Live_Demo-在线体验看板-2563eb?style=for-the-badge" alt="Live Demo" />
   </a>
   <a href="https://github.com/linzhao23/ai-price-radar/actions/workflows/update-prices.yml">
@@ -19,7 +19,7 @@
 
 **AI 全球订阅价格雷达** 是一个轻量化、每日自动更新的主流 AI 跨区订阅比价看板工具。它通过云端自动化脚本定期巡检全球 11 个国家/地区的官方商店内购标价，并结合当日实时外汇牌价，统一折算为**人民币（CNY）**从低到高直观排行。
 
-🔗 **在线访问地址：[https://ai-price-radar.1159882124.workers.dev/](https://ai-price-radar.1159882124.workers.dev/)**
+🔗 **在线访问地址：[https://prices.leanutils.com/](https://prices.leanutils.com/)**
 
 ### ✨ 核心特性
 
@@ -61,7 +61,7 @@ npm run scrape
 
 **AI Regional Price Radar** is a lightweight, zero-dependency web dashboard that tracks and compares regional subscription prices for mainstream AI services across **11 global storefronts**, automatically converting local currencies into **CNY (RMB)** using live foreign exchange rates.
 
-🔗 **Live Dashboard: [https://ai-price-radar.1159882124.workers.dev/](https://ai-price-radar.1159882124.workers.dev/)**
+🔗 **Live Dashboard: [https://prices.leanutils.com/](https://prices.leanutils.com/)**
 
 ### ✨ Key Features
 
