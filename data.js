@@ -1,17 +1,17 @@
 /**
  * data.js —— 由 scripts/fetch-prices.js 自动采集生成的多套餐数据仓库
- * 最近一次自动采集时间: 2026-12-31T04:18:59.259Z
- * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 5.5s)
+ * 最近一次自动采集时间: 2027-01-01T04:38:08.638Z
+ * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 5.8s)
  */
 
 const DATA_META = {
-  "lastScrapedAt": "2026-12-31T04:18:59.259Z",
+  "lastScrapedAt": "2027-01-01T04:38:08.638Z",
   "totalStoreChecks": 55,
   "successStoreCount": 53,
   "failStoreCount": 2,
   "totalPlansTracked": 19,
   "totalRecords": 169,
-  "elapsedSeconds": 5.5
+  "elapsedSeconds": 5.8
 };
 
 const AI_SERVICES = [
