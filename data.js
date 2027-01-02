@@ -1,17 +1,17 @@
 /**
  * data.js —— 由 scripts/fetch-prices.js 自动采集生成的多套餐数据仓库
- * 最近一次自动采集时间: 2027-01-01T04:38:08.638Z
- * 覆盖套餐档位: 19 个 | 价格记录总数: 169 条 (耗时 5.8s)
+ * 最近一次自动采集时间: 2027-01-02T04:01:50.131Z
+ * 覆盖套餐档位: 19 个 | 价格记录总数: 165 条 (耗时 6.0s)
  */
 
 const DATA_META = {
-  "lastScrapedAt": "2027-01-01T04:38:08.638Z",
+  "lastScrapedAt": "2027-01-02T04:01:50.131Z",
   "totalStoreChecks": 55,
-  "successStoreCount": 53,
-  "failStoreCount": 2,
+  "successStoreCount": 52,
+  "failStoreCount": 3,
   "totalPlansTracked": 19,
-  "totalRecords": 169,
-  "elapsedSeconds": 5.8
+  "totalRecords": 165,
+  "elapsedSeconds": 6
 };
 
 const AI_SERVICES = [
@@ -1069,51 +1069,6 @@ const PRICING_DATA = [
     "difficulty": "hard",
     "source": "App Store 实时采集",
     "note": "传统低价区，需土区当地支付卡或土区礼品卡渠道（实测内购项：Claude Ultra - Monthly = ₺12.999,99）"
-  },
-  {
-    "serviceId": "claude",
-    "planId": "claude_pro",
-    "planName": "Claude Pro",
-    "tierLevel": "standard",
-    "country": "尼日利亚",
-    "flag": "🇳🇬",
-    "currency": "NGN",
-    "price": 29900,
-    "rawDisplay": "₦ 29,900.00",
-    "channel": "App Store / Play",
-    "difficulty": "hard",
-    "source": "App Store 实时采集",
-    "note": "非洲区本币定价，需当地卡且商店风控较严（实测内购项：Claude Pro - Monthly = ₦ 29,900.00）"
-  },
-  {
-    "serviceId": "claude",
-    "planId": "claude_max",
-    "planName": "Claude Max",
-    "tierLevel": "pro",
-    "country": "尼日利亚",
-    "flag": "🇳🇬",
-    "currency": "NGN",
-    "price": 199900,
-    "rawDisplay": "₦ 199,900.00",
-    "channel": "App Store / Play",
-    "difficulty": "hard",
-    "source": "App Store 实时采集",
-    "note": "非洲区本币定价，需当地卡且商店风控较严（实测内购项：Claude Max - Monthly = ₦ 199,900.00）"
-  },
-  {
-    "serviceId": "claude",
-    "planId": "claude_ultra",
-    "planName": "Claude Ultra",
-    "tierLevel": "ultra",
-    "country": "尼日利亚",
-    "flag": "🇳🇬",
-    "currency": "NGN",
-    "price": 399900,
-    "rawDisplay": "₦ 399,900.00",
-    "channel": "App Store / Play",
-    "difficulty": "hard",
-    "source": "App Store 实时采集",
-    "note": "非洲区本币定价，需当地卡且商店风控较严（实测内购项：Claude Ultra - Monthly = ₦ 399,900.00）"
   },
   {
     "serviceId": "claude",
@@ -2464,21 +2419,6 @@ const PRICING_DATA = [
     "difficulty": "hard",
     "source": "App Store 实时采集",
     "note": "中东北非区本币定价，通常需埃及当地发行银行卡（实测内购项：SuperGrok = EGP 1,499.99）"
-  },
-  {
-    "serviceId": "supergrok",
-    "planId": "grok_plus",
-    "planName": "SuperGrok Plus",
-    "tierLevel": "pro",
-    "country": "埃及",
-    "flag": "🇪🇬",
-    "currency": "EGP",
-    "price": 4999.99,
-    "rawDisplay": "EGP 4,999.99",
-    "channel": "App Store / Play",
-    "difficulty": "hard",
-    "source": "App Store 实时采集",
-    "note": "中东北非区本币定价，通常需埃及当地发行银行卡（实测内购项：SuperGrok Plus = EGP 4,999.99）"
   },
   {
     "serviceId": "supergrok",
